@@ -363,15 +363,18 @@ function subsChecks(name, audience, selected) {
   return GROUPS.map(([title, cats]) => `<div class="group-label">${title}</div>` +
     checks(name, Object.fromEntries(Object.entries(labels).filter(([k]) => cats.includes(SUB_CAT[k]))), selected)).join("");
 }
-function filterFields(f, prefix) {
+function audienceField(f) {
+  return `<div class="field"><span class="label">Для кого</span>${checks("audience", AUD, f.audience)}
+      <div class="hint">Ничего не выбрано — показывать всё.</div></div>`;
+}
+function filterFields(f, prefix, withAudience = true) {
   const stores = Object.fromEntries(Object.entries(DATA.stores).map(([k, v]) => [k, v.name]));
   return `
     <div class="field"><label>Скидка от <b data-out="${prefix}minDiscount">${f.minDiscount}</b>%</label>
       <input type="range" name="minDiscount" min="10" max="80" step="5" value="${f.minDiscount}"></div>
     <div class="field"><label>Цена до, ₴</label>
       <input type="number" name="maxPrice" inputmode="numeric" placeholder="без ограничения" value="${f.maxPrice || ""}"></div>
-    <div class="field"><span class="label">Для кого</span>${checks("audience", AUD, f.audience)}
-      <div class="hint">Ничего не выбрано — показывать всё.</div></div>
+    ${withAudience ? audienceField(f) : ""}
     <div class="field"><span class="label">Магазины</span>${checks("stores", stores, f.stores)}
       <div class="hint">Ничего не выбрано — все магазины.</div></div>
     <label class="toggle">Только мои размеры<input type="checkbox" name="onlySize" ${f.onlySize ? "checked" : ""}></label>
@@ -455,20 +458,21 @@ function renderSettings() {
         <div class="field"><label>Имя и смайлик</label>
           <div style="display:flex;gap:8px"><input type="text" name="emoji" value="${esc(p.emoji)}" style="width:64px">
           <input type="text" name="name" value="${esc(p.name)}"></div></div>
+        ${audienceField(p)}
         <div class="field"><label>Размеры одежды</label>
           <input type="text" name="sizes" value="${esc(p.sizes)}" placeholder="например: S, M, 44  или  146, 152, 11">
           <div class="hint">Через запятую. Для детей можно рост (146, 152) и возраст (11, 12).</div></div>
         <div class="field"><label>Размеры обуви</label>
           <input type="text" name="shoeSizes" value="${esc(p.shoeSizes)}" placeholder="например: 37, 37.5, 38"></div>
-        <div class="field"><span class="label">Что показывать</span>${subsChecks("subs", p.audience, p.subs || [])}
+        <div class="field"><span class="label">Что показывать</span><div data-subs="subs">${subsChecks("subs", p.audience, p.subs || [])}</div>
           <div class="hint">В списке скидок и в уведомлении — только эти вещи. Ничего не выбрано — всё.</div></div>
-        <div class="field"><span class="label">Больше всего интересует</span>${subsChecks("subsFav", p.audience, p.subsFav || [])}
+        <div class="field"><span class="label">Больше всего интересует</span><div data-subs="subsFav">${subsChecks("subsFav", p.audience, p.subsFav || [])}</div>
           <div class="hint">Эти вещи идут первыми в «Лучшее для меня» и в ежедневном уведомлении с горящими скидками.</div></div>
         <div class="field"><label>Любимые бренды (поднимаются выше)</label>
           <input type="text" name="brandsFav" value="${esc(p.brandsFav)}" placeholder="Nike, Adidas, Puma"></div>
         <div class="field"><label>Не показывать бренды</label>
           <input type="text" name="brandsHide" value="${esc(p.brandsHide)}" placeholder="через запятую"></div>
-        ${filterFields(p, p.id + "-")}
+        ${filterFields(p, p.id + "-", false)}
         <div class="row-btns"><button type="button" class="btn-secondary" data-del="${esc(p.id)}">Удалить профиль</button></div>
       </form>
     </details>`).join("") +
@@ -631,7 +635,11 @@ async function onSettingsInput(e) {
   if (S.notify === p.id) syncNotify();
   renderProfiles();
   if (S.active === p.id) ui.f = prepareFilter(structuredClone(p));
-  if (e.target.name === "audience") await ensureData().catch(() => {});
+  if (e.target.name === "audience") {
+    // список вещей — под новый отдел (у мужчин рубашки и плавки, без платьев); отмеченное сохраняется
+    for (const box of card.querySelectorAll("[data-subs]")) box.innerHTML = subsChecks(box.dataset.subs, p.audience, p[box.dataset.subs] || []);
+    await ensureData().catch(() => {});
+  }
 }
 
 // ---------- переключение ----------
@@ -789,5 +797,13 @@ async function load() {
   syncNotify();  // после обновления приложения расписание уведомлений включится само
   if (pendingHot) openHot();
 }
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator) {
+  // была старая версия приложения — как только новая установится, один раз перезагрузить страницу
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
+  navigator.serviceWorker.register("sw.js");
+}
 load();

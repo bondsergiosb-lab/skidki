@@ -1,11 +1,13 @@
-// Оболочка приложения работает офлайн; данные о скидках — сначала из сети, без сети — последние сохранённые.
+// Всё — сначала из сети (чтобы новая версия приложения появлялась сразу), без сети — последнее сохранённое.
 // Здесь же — ежедневное уведомление в браузере и на iPhone (его присылает scraper/push.py).
-const SHELL = "skidki-shell-v8";
+const SHELL = "skidki-shell-v9";
 const DATA = "skidki-data";
 const FILES = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icons/icon-192.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: "reload" — мимо кэша браузера, иначе в новую версию мог попасть старый app.js
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
@@ -15,25 +17,16 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;  // картинки магазинов не трогаем
-  if (url.pathname.includes("/data/") || url.pathname.endsWith("/push.json")) {
-    e.respondWith(fetch(e.request).then(r => {
-      const copy = r.clone();
-      if (r.ok) caches.open(DATA).then(c => c.put(e.request, copy));
-      return r;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true })));
-    return;
-  }
-  // оболочка: отдаём из кэша, параллельно обновляем
-  e.respondWith(caches.match(e.request).then(hit => {
-    const net = fetch(e.request).then(r => {
-      if (r.ok) {
-        const copy = r.clone();  // клонируем сразу: страница может успеть прочитать тело ответа
-        caches.open(SHELL).then(c => c.put(e.request, copy));
-      }
-      return r;
-    }).catch(() => hit);
-    return hit || net;
-  }));
+  const store = url.pathname.includes("/data/") || url.pathname.endsWith("/push.json") ? DATA : SHELL;
+  // no-cache — сверяться с сайтом, а не брать из кэша браузера (страницу открываем по адресу: у запроса-перехода
+  // нельзя менять настройки)
+  e.respondWith(fetch(e.request.mode === "navigate" ? url.href : e.request, { cache: "no-cache" }).then(r => {
+    if (r.ok) {
+      const copy = r.clone();  // клонируем сразу: страница может успеть прочитать тело ответа
+      caches.open(store).then(c => c.put(e.request, copy));
+    }
+    return r;
+  }).catch(() => caches.match(e.request, { ignoreSearch: store === DATA })));
 });
 
 self.addEventListener("push", e => {

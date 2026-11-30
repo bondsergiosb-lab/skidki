@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlsplit
 
 from ..models import Item
+from ..net import Blocked
 
 
 def money(s: str) -> float:
@@ -29,7 +30,7 @@ class Shop:
     store: str
     name: str
     site: str
-    sections: list[tuple[str, str]]          # (адрес раздела распродажи, для кого: women/men/girls/boys/kids/"")
+    sections: list[tuple]                    # (адрес раздела, для кого: women/men/girls/boys/kids/""[, название])
     card: str                                # начало карточки
     title: str
     url: str
@@ -46,6 +47,7 @@ class Shop:
     page: str = "page={n}"                   # параметр страницы; {n} — номер
     pages: int = 5
     skip_card: str = ""                      # карточки, которые не нужны (нет в наличии и т. п.)
+    title_map: dict = field(default_factory=dict)  # название из кода в адресе: «boots» → «Черевики»
 
     def page_url(self, url: str, n: int) -> str:
         if n == 1:
@@ -55,7 +57,7 @@ class Shop:
             return url.rstrip("/") + p
         return url + ("&" if "?" in url else "?") + p
 
-    def parse(self, page: str, audience: str):
+    def parse(self, page: str, audience: str, default_title: str = ""):
         starts = [m.start() for m in re.finditer(self.card, page)]
         for a, b in zip(starts, starts[1:] + [len(page)]):
             card = page[a:b]
@@ -63,6 +65,7 @@ class Shop:
                 continue
             get = lambda rx: (m.group(1) if rx and (m := re.search(rx, card, re.S)) else "")
             title, url, price, old = text(get(self.title)), get(self.url), money(get(self.price)), money(get(self.old))
+            title = self.title_map.get(title, title) or default_title  # нет названия — по разделу
             if not (title and url and price and old) or price >= old:
                 continue
             url = urljoin(self.site, htmllib.unescape(url))
@@ -89,15 +92,25 @@ class Shop:
 
     def scrape(self, http):
         cards = 0  # сколько карточек вообще увидели на первых страницах разделов
-        for section, audience in self.sections:
+        for section, audience, *rest in self.sections:
+            default_title = rest[0] if rest else ""
             seen = set()
             base = urljoin(self.site, section)
             for n in range(1, self.pages + 1):
-                html = http.get_optional(self.page_url(base, n))
-                if html and n == 1:
-                    cards += len(re.findall(self.card, html))
-                items = [it for it in self.parse(html, audience) if it.sku not in seen] if html else []
-                if not items:  # страницы кончились (или за последней снова отдаётся последняя)
+                try:
+                    html = http.get_optional(self.page_url(base, n))
+                except Blocked:
+                    if n == 1:
+                        raise
+                    break  # robots.txt не разрешает листать дальше — берём то, что есть
+                on_page = len(re.findall(self.card, html)) if html else 0
+                if n == 1:
+                    cards += on_page
+                parsed = list(self.parse(html, audience, default_title)) if html else []
+                items = [it for it in parsed if it.sku not in seen]
+                # страницы кончились — или за последней снова отдаётся последняя (всё уже видели);
+                # страница, где все товары не подошли (нет в наличии), — не конец
+                if not on_page or (parsed and not items):
                     break
                 seen.update(it.sku for it in items)
                 yield from items

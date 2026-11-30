@@ -3,7 +3,7 @@
 Чтобы добавить магазин: напишите модуль с функцией scrape(http), которая отдаёт Item, и впишите его сюда,
 или опишите карточки товаров настройками в shops.py.
 """
-from . import gepur, kasta, lcw, lpp, megasport, prom, puma, shops, vovk
+from . import gepur, kasta, lcw, lpp, megasport, prom, puma, shops, sportano, vovk
 
 STORES = {
     "megasport": (megasport.NAME, megasport.SITE, megasport.scrape),
@@ -18,5 +18,6 @@ STORES = {
     "gepur": (gepur.NAME, gepur.SITE, gepur.scrape),
     "vovk": (vovk.NAME, vovk.SITE, vovk.scrape),
     "puma": (puma.NAME, puma.SITE, puma.scrape),
+    "sportano": (sportano.NAME, sportano.SITE, sportano.scrape),
     **{s.store: (s.name, s.site, s.scrape) for s in shops.SHOPS},
 }

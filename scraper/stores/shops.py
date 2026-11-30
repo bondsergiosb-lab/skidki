@@ -152,5 +152,72 @@ ADIDAS = Shop(
     pages=25,
 )
 
+CCC = Shop(
+    store="ccc", name="CCC", site="https://ccc.eu",
+    sections=[(f"/ua/uk/c/{dept}/rozprodazh/{kind}", aud)
+              for dept, aud, kinds in [
+                  ("zhinky", "women", ["krosivky", "kedy", "pidbory", "sandali", "shlopantsi", "sportyvne", "sumky"]),
+                  ("choloviky", "men", ["krosivky", "kedy", "sandali", "shlopantsi", "sportyvne"]),
+                  ("dity", "kids", ["krosivky", "kedy", "sandali", "shlopantsi", "sportyvne", "kaptsi"])]
+              for kind in kinds],
+    card=r"<o-product-box\b",
+    title=r'<img[^>]+alt="([^"]+)"', url=r'href="(/ua/uk/p/[^"]+)"',
+    price=r'id="price-\d+".*?<span[^>]*>([^<]+)<', old=r"Початкова ціна:</span><span>([^<]+)<",
+    image=r'src="(https://necom-cdn\.ccc\.eu/photos/[^"]+)"', brand=r'id="trademark-\d+">([^<]+)<',
+    pages=4,
+)
+
+RESPECT_TYPES = {"boots": "Черевики", "high-boots": "Чоботи", "sneakers": "Кросівки", "shoes": "Туфлі",
+                 "sandals": "Босоніжки", "clogs": "Сабо", "rubber-footwear": "Гумові чоботи"}
+RESPECT = Shop(
+    store="respect", name="Respect", site="https://respect-shoes.com.ua",
+    # в карточке нет названия товара, только «Respect» — тип взуття берём из подраздела аутлета
+    sections=[(f"/outlet/{dept}/{slug}/", aud, RESPECT_TYPES[slug.rsplit("-", 1)[0]])
+              for dept, aud, slugs in [
+                  ("female-shoes", "women", ["boots-135", "high-boots-132", "sneakers-134", "shoes-140", "sandals-133",
+                                             "sandals-143", "clogs-138", "rubber-footwear-146"]),
+                  ("male-shoes", "men", ["boots-123", "sneakers-127", "shoes-122"])]
+              for slug in slugs],
+    card=r'<div class="cp-item\b',
+    title=r"(?!)", url=r'class="cp-title"[^>]*href="([^"]+)"',
+    price=r'class="cp-special"><i class="priceIbox">([^<]+)<', old=r'class="cp-special">.*?<span><i class="priceIbox">([^<]+)<',
+    image=r'<img itemprop="image" src="([^"]+)"', fixed_brand="Respect", sku=r'itemprop="sku" content="([^"]+)"',
+    pages=8,
+)
+
+GARNE = Shop(
+    store="garne", name="Garne", site="https://garne.com.ua",
+    sections=[("/list/sale=655", "women"), ("/list/sale=660", "women"), ("/list/sale=661", "women")],
+    card=r'<div class="product" data-product-id',
+    title=r'class="product__title"><a[^>]*>([^<]+)<', url=r'class="product__image" href="([^"]+)"',
+    price=r'product__price-disc">([^<]+)<', old=r'product__price-old">([^<]+)<',
+    image=r'<img class="thumb" src="([^"]+)"', fixed_brand="Garne", sku=r'data-product-id="(\d+)"',
+    sizes_in=r'<ul class="product__sizes">(.*?)</ul>', sizes=r"<li>([^<]+)</li>",
+    pages=8,
+)
+
+LACOSTE = Shop(
+    store="lacoste", name="Lacoste", site="https://www.lacoste.ua",
+    sections=[("/sale/", "")],
+    card=r'data-testid="product-box"',
+    title=r'href="/p/[^"]+">([^<]+)</a></h3>', url=r'<a href="(/p/[^"]+)"',
+    price=r'data-testid="product-price"[^>]*>([^<]+)<', old=r'data-testid="product-retail-price"[^>]*>([^<]+)<',
+    image=r'srcSet="(https://[^" ]+akinoncloudcdn\.com/[^" ]+)', fixed_brand="Lacoste",
+    pages=10,
+)
+
+TIMBERLAND = Shop(
+    store="timberland", name="Timberland.com.ua", site="https://timberland.com.ua",
+    sections=[("/usi-tovary", "")],
+    card=r'<div class="models-catalogue__product\b',
+    title=r'class="product-timberland__title">\s*([^<]+)', url=r'href="([^"]+)" class="product-timberland__title"',
+    price=r'class="product-timberland__price">([^<]+)<', old=r'product-timberland__price--old">([^<]+)<',
+    image=r'data-src="(https://timberland\.com\.ua/image/[^"]+)"', sku=r'product-timberland__code">([^<]+)<',
+    brand=r'class="product-timberland__title">\s*[^<]*?\b(Timberland|Converse|Vans|UGG|Dr\. Martens|Clarks)\b',
+    sizes=r'class="product-timberland__size">.*?>\s*([^<]+?)\s*</label>',
+    skip_card=r'buy--btn">\s*Немає в наявності',
+    pages=10,
+)
+
 SHOPS = [MARATHON, NEW_BALANCE, ALL_STARS, SYMBOL, MODOZA, PREGO, MIRATON, WELFARE, COLINS, ULTRA, SOLMAR,
-         ANABEL_ARTO, ADIDAS]
+         ANABEL_ARTO, ADIDAS, CCC, RESPECT, GARNE, LACOSTE, TIMBERLAND]

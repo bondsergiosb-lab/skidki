@@ -88,13 +88,18 @@ class Shop:
             )
 
     def scrape(self, http):
+        cards = 0  # сколько карточек вообще увидели на первых страницах разделов
         for section, audience in self.sections:
             seen = set()
             base = urljoin(self.site, section)
             for n in range(1, self.pages + 1):
                 html = http.get_optional(self.page_url(base, n))
+                if html and n == 1:
+                    cards += len(re.findall(self.card, html))
                 items = [it for it in self.parse(html, audience) if it.sku not in seen] if html else []
                 if not items:  # страницы кончились (или за последней снова отдаётся последняя)
                     break
                 seen.update(it.sku for it in items)
                 yield from items
+        if not cards:  # вместо каталога пришла заглушка (проверка «вы не робот») или сайт переделали
+            raise ValueError("на страницах распродажи нет ни одной карточки товара — сайт изменился или не пускает сборщик")

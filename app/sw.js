@@ -1,6 +1,6 @@
 // Оболочка приложения работает офлайн; данные о скидках — сначала из сети, без сети — последние сохранённые.
 // Здесь же — ежедневное уведомление в браузере и на iPhone (его присылает scraper/push.py).
-const SHELL = "skidki-shell-v7";
+const SHELL = "skidki-shell-v8";
 const DATA = "skidki-data";
 const FILES = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icons/icon-192.png"];
 

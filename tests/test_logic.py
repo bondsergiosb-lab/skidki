@@ -78,6 +78,10 @@ def test_classifier():
     assert categorize("Плаття з оборкою", "") == ("clothes", "dresses")
     assert categorize("Светр жіночий трикотажний з коміром-поло", "Светри - Жінкам") == ("clothes", "knit")
     assert categorize("Тарілки, 2 шт.", "") is None
+    assert categorize("Сорочка чоловіча з льону", "") == ("clothes", "shirts")
+    assert categorize("Шорти джинсові", "") == ("clothes", "shorts")
+    assert categorize("Нічна сорочка з мереживом", "") == ("clothes", "underwear")
+    assert categorize("Футболка T-shirt базова", "") == ("clothes", "tops")
     assert audience("kids", "Плаття з оборкою", "") == "girls"
     assert audience("kids", "Футболка Star Wars", "") == "boys"
     assert audience("kids", "Шорти", "") == "kids"
@@ -118,6 +122,9 @@ def test_push_pick():
     # уже присылали — не повторяем, пока не подешевеет
     assert [x["id"] for x in pick(items, p, {"s:7": 1000, "s:1": 1200})] == ["s:3", "s:1"]
     assert size_match(["146 (10-11 р)"], ["11"]) and not size_match(["74 (6-9 м)"], ["7"])
+    # «что показывать» — только сапоги; строгий размер — без товаров, где магазин размеры не пишет
+    assert [x["id"] for x in pick(items, {**p, "subs": ["boots"]}, {})] == ["s:3"]
+    assert [x["id"] for x in pick(items + [deal(8, r=99, z=["M"])], {**p, "strictSize": True}, {})] == ["s:3", "s:8"]  # размер обуви не вписан — сапоги остаются
     msg = message(p, pick(items, p, {}), {}, "https://x/")
     assert msg["title"] == "Аня, сегодня 3 горящие скидки 🔥" and msg["url"] == "https://x/#hot=s:7,s:3,s:1"
 

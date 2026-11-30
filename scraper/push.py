@@ -73,6 +73,8 @@ def matches(it: dict, p: dict) -> bool:
         return False
     if p.get("cats") and it["c"] not in p["cats"]:
         return False
+    if p.get("subs") and it["sc"] not in p["subs"]:  # «что показывать»
+        return False
     if it["r"] < (p.get("minDiscount") or 0):
         return False
     if p.get("maxPrice") and it["p"] > p["maxPrice"]:
@@ -81,8 +83,12 @@ def matches(it: dict, p: dict) -> bool:
         return False
     if (it.get("b") or "").lower() in {b.lower() for b in csv(p.get("brandsHide"))}:
         return False
-    if p.get("onlySize") and fits(it, p) is False:
-        return False
+    if p.get("onlySize"):
+        fit = fits(it, p)
+        # строго: размеры для этой вещи вписаны, а магазин свои не показывает — тоже мимо
+        if fit is False or (fit is None and p.get("strictSize") and it.get("c") in ("clothes", "shoes")
+                            and csv(p.get("shoeSizes" if it["c"] == "shoes" else "sizes")) and not it.get("z")):
+            return False
     return True
 
 

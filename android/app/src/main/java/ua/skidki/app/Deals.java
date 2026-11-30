@@ -33,6 +33,7 @@ final class Deals {
         Set<String> audience = set(p.optJSONArray("audience"));
         Set<String> stores = set(p.optJSONArray("stores"));
         Set<String> cats = set(p.optJSONArray("cats"));
+        Set<String> subs = set(p.optJSONArray("subs"));  // «что показывать»
         Set<String> subsFav = set(p.optJSONArray("subsFav"));
         Set<String> brandsFav = new HashSet<>(list(p.optString("brandsFav")));
         Set<String> brandsHide = new HashSet<>(list(p.optString("brandsHide")));
@@ -40,6 +41,7 @@ final class Deals {
         double maxPrice = p.optDouble("maxPrice", 0);
         boolean hideSuspicious = p.optBoolean("hideSuspicious", true);
         boolean onlySize = p.optBoolean("onlySize", false);
+        boolean strictSize = p.optBoolean("strictSize", false);
 
         List<JSONObject> out = new ArrayList<>();
         for (int i = 0; i < items.length(); i++) {
@@ -50,12 +52,18 @@ final class Deals {
             if (!audience.isEmpty() && !audience.contains(it.optString("a"))) continue;
             if (!stores.isEmpty() && !stores.contains(it.optString("s"))) continue;
             if (!cats.isEmpty() && !cats.contains(it.optString("c"))) continue;
+            if (!subs.isEmpty() && !subs.contains(it.optString("sc"))) continue;
             if (it.optInt("r") < minDiscount) continue;
             if (maxPrice > 0 && price > maxPrice) continue;
             if (hideSuspicious && hasAny(it.optJSONArray("f"), SUSPICIOUS)) continue;
             String brand = it.optString("b").toLowerCase(Locale.ROOT);
             if (brandsHide.contains(brand)) continue;
-            if (onlySize && Boolean.FALSE.equals(fits(it, p))) continue;
+            if (onlySize) {
+                Boolean fit = fits(it, p);
+                if (Boolean.FALSE.equals(fit)) continue;
+                // строго: размеры для этой вещи вписаны, а магазин свои не показывает — тоже мимо
+                if (fit == null && strictSize && !wanted(it, p).isEmpty() && sizes(it) == 0) continue;
+            }
             Double was = sent.get(id);
             if (was != null && price >= was) continue;  // уже присылали и не подешевело
             out.add(it);
@@ -86,11 +94,20 @@ final class Deals {
     }
 
     /** true — размер есть, false — нет, null — неизвестно. */
-    private static Boolean fits(JSONObject it, JSONObject p) {
+    private static List<String> wanted(JSONObject it, JSONObject p) {
         String c = it.optString("c");
-        List<String> wanted = new ArrayList<>();
-        if ("shoes".equals(c)) wanted = list(p.optString("shoeSizes"));
-        else if ("clothes".equals(c)) wanted = list(p.optString("sizes"));
+        if ("shoes".equals(c)) return list(p.optString("shoeSizes"));
+        if ("clothes".equals(c)) return list(p.optString("sizes"));
+        return new ArrayList<>();
+    }
+
+    private static int sizes(JSONObject it) {
+        JSONArray z = it.optJSONArray("z");
+        return z == null ? 0 : z.length();
+    }
+
+    private static Boolean fits(JSONObject it, JSONObject p) {
+        List<String> wanted = wanted(it, p);
         JSONArray z = it.optJSONArray("z");
         if (wanted.isEmpty() || z == null || z.length() == 0) return null;
         for (int i = 0; i < wanted.size(); i++) wanted.set(i, wanted.get(i).toUpperCase(Locale.ROOT).replace(',', '.'));

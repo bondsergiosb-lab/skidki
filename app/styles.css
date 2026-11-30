@@ -117,6 +117,8 @@ dialog.sheet form { padding: 0 16px 16px; }
 .toggle { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; }
 .toggle input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
 .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.group-label { font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+.group-label:first-child { margin-top: 0; }
 
 /* настройки */
 .profile-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; }

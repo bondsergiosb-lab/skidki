@@ -2,11 +2,32 @@
 
 const CATS = { clothes: "Одежда", shoes: "Обувь", bags: "Сумки", accessories: "Аксессуары" };
 const SUBS = {
-  outerwear: "Верхняя одежда", dresses: "Платья и юбки", knit: "Свитера и худи", tops: "Футболки и рубашки",
-  bottoms: "Брюки и джинсы", suits: "Костюмы", underwear: "Бельё и пижамы", swim: "Купальники и плавки",
-  sneakers: "Кроссовки и кеды", boots: "Ботинки и сапоги", shoes: "Туфли и босоножки", slippers: "Тапочки",
-  bags: "Сумки и рюкзаки", accessories: "Шапки, шарфы и др.",
+  outerwear: "Верхняя одежда", dresses: "Платья и юбки", knit: "Свитера и худи", tops: "Футболки и топы",
+  shirts: "Рубашки и блузки", bottoms: "Брюки и джинсы", shorts: "Шорты", suits: "Костюмы и пиджаки",
+  underwear: "Бельё, пижамы, носки", swim: "Купальники и плавки",
+  sneakers: "Кроссовки и кеды", boots: "Ботинки и сапоги", shoes: "Туфли и сандалии", slippers: "Тапочки и шлёпанцы",
+  bags: "Сумки и рюкзаки", accessories: "Шапки, шарфы, ремни и др.",
 };
+const SUB_CAT = {
+  outerwear: "clothes", dresses: "clothes", knit: "clothes", tops: "clothes", shirts: "clothes", bottoms: "clothes",
+  shorts: "clothes", suits: "clothes", underwear: "clothes", swim: "clothes",
+  sneakers: "shoes", boots: "shoes", shoes: "shoes", slippers: "shoes", bags: "bags", accessories: "accessories",
+};
+// Подписи для мужского и женского профиля (у мужчин нет платьев, «купальники» — это плавки и т. д.)
+const SUBS_MEN = {
+  tops: "Футболки и поло", shirts: "Рубашки", underwear: "Бельё и носки", swim: "Плавки", boots: "Ботинки",
+  shoes: "Туфли, лоферы, сандалии", accessories: "Шапки, ремни, кошельки и др.",
+};
+const SUBS_WOMEN = { swim: "Купальники", shoes: "Туфли и босоножки" };
+const GROUPS = [["Одежда", ["clothes"]], ["Обувь", ["shoes"]], ["Сумки и аксессуары", ["bags", "accessories"]]];
+function subsLabels(audience = []) {
+  const male = audience.some(a => a === "men" || a === "boys"), female = audience.some(a => a === "women" || a === "girls");
+  if (male && !female) {
+    const { dresses, ...rest } = SUBS;
+    return { ...rest, ...SUBS_MEN };
+  }
+  return female && !male ? { ...SUBS, ...SUBS_WOMEN } : SUBS;
+}
 const AUD = {
   women: "Женское", men: "Мужское", girls: "Для девочек", boys: "Для мальчиков",
   kids: "Детское (пол не указан)", unisex: "Унисекс",
@@ -26,8 +47,9 @@ const FLAGS = {
 const SUSPICIOUS = ["infl", "perm", "huge"];
 
 const DEFAULT_PROFILE = {
-  name: "", emoji: "", audience: ["women", "unisex"], sizes: "", shoeSizes: "", cats: [], subsFav: [],
-  brandsFav: "", brandsHide: "", minDiscount: 30, maxPrice: 0, stores: [], onlySize: false, hideSuspicious: true,
+  name: "", emoji: "", audience: ["women", "unisex"], sizes: "", shoeSizes: "", cats: [], subs: [], subsFav: [],
+  brandsFav: "", brandsHide: "", minDiscount: 30, maxPrice: 0, stores: [], onlySize: false, strictSize: false,
+  hideSuspicious: true,
 };
 // Первый запуск: для кого ищем скидки
 const PRESETS = {
@@ -53,6 +75,10 @@ const S = {
 for (const p of S.profiles) {
   if (RENAMED[p.name]) p.name = RENAMED[p.name];
   p.subsFav ||= [];
+  // раньше выбирались только разделы (одежда, обувь…) — теперь конкретные вещи
+  p.subs ||= (p.cats || []).length ? Object.keys(SUB_CAT).filter(k => p.cats.includes(SUB_CAT[k])) : [];
+  p.cats = [];
+  p.strictSize ??= false;
 }
 const save = () => localStorage.setItem(KEY, JSON.stringify({
   profiles: S.profiles, active: S.active, favs: S.favs, notify: S.notify, device: S.device, pushSig: S.pushSig,
@@ -130,11 +156,17 @@ function matches(it, f) {
   if (f.audience.length && !f.audience.includes(it.a)) return false;
   if (f.stores.length && !f.stores.includes(it.s)) return false;
   if (f.cats.length && !f.cats.includes(it.c)) return false;
+  if (f.subs?.length && !f.subs.includes(it.sc)) return false;  // «что показывать»
   if (it.r < f.minDiscount) return false;
   if (f.maxPrice && it.p > f.maxPrice) return false;
   if (f.hideSuspicious && it.f.some(x => SUSPICIOUS.includes(x))) return false;
   if (f._hide.length && f._hide.includes(lower(it.b))) return false;
-  if (f.onlySize && fits(it, f) === false) return false;
+  if (f.onlySize) {
+    const fit = fits(it, f);
+    if (fit === false) return false;
+    // строго: размеры для этой вещи вписаны, а магазин свои не показывает — тоже мимо
+    if (fit === null && f.strictSize && wantedSizes(it, f).length && !(it.z && it.z.length)) return false;
+  }
   return true;
 }
 function passes(it, f, skipCat = false) {
@@ -211,7 +243,7 @@ function renderCats(f) {
     .map(([k, v, n]) => `<button class="chip ${ui.cat === k ? "on" : ""}" data-cat="${k}">${v}<span class="n">${n}</span></button>`).join("");
   const subs = Object.entries(sc).sort((a, b) => b[1] - a[1]);
   $("#subcats").innerHTML = ui.cat && subs.length > 1
-    ? [["", "Все", 0], ...subs.map(([k, n]) => [k, SUBS[k] || k, n])]
+    ? [["", "Все", 0], ...subs.map(([k, n]) => [k, subsLabels(f.audience)[k] || SUBS[k] || k, n])]
         .map(([k, v, n]) => `<button class="chip ${ui.sub === k ? "on" : ""}" data-sub="${k}">${v}${n ? `<span class="n">${n}</span>` : ""}</button>`).join("")
     : "";
 }
@@ -259,7 +291,7 @@ function more() {
 }
 function filterDiff() {  // сколько фильтров отличается от профиля
   const p = profile();
-  return ["minDiscount", "maxPrice", "onlySize", "hideSuspicious", "stores", "audience"]
+  return ["minDiscount", "maxPrice", "onlySize", "strictSize", "hideSuspicious", "stores", "audience"]
     .filter(k => JSON.stringify(ui.f[k]) !== JSON.stringify(p[k])).length;
 }
 
@@ -279,7 +311,7 @@ function openDetail(id) {
     <img class="detail-img" referrerpolicy="no-referrer" src="${esc(it.i)}" alt="">
     <div class="detail-price">${money(it.p)}${it.o ? `<s>${money(it.o)}</s>` : ""} ${it.r ? `<span class="badge" style="position:static">−${it.r}%</span>` : ""}</div>
     <div>${esc(it.t)}</div>
-    <div class="meta">${[...brandAndStore(it), SUBS[it.sc]].filter(Boolean).map(esc).join(" · ")}</div>
+    <div class="meta">${[...brandAndStore(it), subsLabels([it.a])[it.sc] || SUBS[it.sc]].filter(Boolean).map(esc).join(" · ")}</div>
     ${lines.length ? `<div class="explain">${lines.map(esc).join("<br>")}</div>` : ""}
     ${it.z && it.z.length ? `<div class="label">Размеры в наличии</div>
       <div class="sizes">${it.z.map(s => `<span class="${want.length && sizeMatch([s], want) ? "mine" : ""}">${esc(s)}</span>`).join("")}</div>`
@@ -325,6 +357,12 @@ function checks(name, options, selected, type = "checkbox") {
   return `<div class="checks">${Object.entries(options).map(([k, v]) =>
     `<label class="chip ${selected.includes(k) ? "on" : ""}"><input type="${type}" hidden name="${name}" value="${esc(k)}" ${selected.includes(k) ? "checked" : ""}>${esc(v)}</label>`).join("")}</div>`;
 }
+// Вещи по разделам: «Одежда», «Обувь», «Сумки и аксессуары» — с подписями под мужской или женский профиль
+function subsChecks(name, audience, selected) {
+  const labels = subsLabels(audience);
+  return GROUPS.map(([title, cats]) => `<div class="group-label">${title}</div>` +
+    checks(name, Object.fromEntries(Object.entries(labels).filter(([k]) => cats.includes(SUB_CAT[k]))), selected)).join("");
+}
 function filterFields(f, prefix) {
   const stores = Object.fromEntries(Object.entries(DATA.stores).map(([k, v]) => [k, v.name]));
   return `
@@ -337,15 +375,18 @@ function filterFields(f, prefix) {
     <div class="field"><span class="label">Магазины</span>${checks("stores", stores, f.stores)}
       <div class="hint">Ничего не выбрано — все магазины.</div></div>
     <label class="toggle">Только мои размеры<input type="checkbox" name="onlySize" ${f.onlySize ? "checked" : ""}></label>
-    <div class="hint">Товары, у которых магазин не показывает размеры, тоже остаются.</div>
+    <label class="toggle">Скрывать товары, где магазин не указал размеры<input type="checkbox" name="strictSize" ${f.strictSize ? "checked" : ""}></label>
+    <div class="hint">Работает вместе с «Только мои размеры». Многие магазины (adidas, Colin's, Solmar…) размеры
+      в каталоге не показывают — выключите, чтобы видеть и их товары.</div>
     <label class="toggle">Скрывать сомнительные скидки<input type="checkbox" name="hideSuspicious" ${f.hideSuspicious ? "checked" : ""}></label>`;
 }
 function readFields(form, target) {
   target.minDiscount = +form.elements.minDiscount.value;
   target.maxPrice = +form.elements.maxPrice.value || 0;
   target.onlySize = form.elements.onlySize.checked;
+  target.strictSize = form.elements.strictSize.checked;
   target.hideSuspicious = form.elements.hideSuspicious.checked;
-  for (const name of ["audience", "stores", "cats", "subsFav"]) {
+  for (const name of ["audience", "stores", "subs", "subsFav"]) {
     if (form.querySelector(`[name="${name}"]`)) target[name] = [...form.querySelectorAll(`[name="${name}"]:checked`)].map(x => x.value);
   }
 }
@@ -372,8 +413,9 @@ function renderWelcome() {
         <input type="text" name="sizes" placeholder="например: S, M, 44  или для детей: 146, 152">
         <div class="hint">Через запятую. Можно пропустить и заполнить потом в «Настройках».</div></div>
       <div class="field"><label>Размеры обуви</label><input type="text" name="shoeSizes" placeholder="например: 37, 38"></div>
-      <div class="field"><span class="label">Больше всего интересует</span>${checks("subsFav", SUBS, [])}
-        <div class="hint">Эти вещи будут первыми в подборке и в ежедневном уведомлении.</div></div>
+      <div class="field"><span class="label">Что показывать</span>
+        <div id="welcome-subs" class="muted">Сначала выберите, для кого ищем скидки.</div>
+        <div class="hint">В списке скидок и в уведомлении будут только эти вещи. Ничего не выбрано — всё.</div></div>
       <div class="field"><label>Скидка от <b data-out="w-minDiscount">30</b>%</label>
         <input type="range" name="minDiscount" min="10" max="80" step="5" value="30"></div>
       <p id="welcome-error" class="bad" hidden>Выберите, для кого ищем скидки.</p>
@@ -385,13 +427,14 @@ async function createProfile(form) {
   const preset = PRESETS[form.elements.preset.value];
   const first = !S.profiles.length;
   const { label, ...base } = preset;
+  const sizes = form.elements.sizes.value.trim(), shoeSizes = form.elements.shoeSizes.value.trim();
   const p = {
     ...structuredClone(DEFAULT_PROFILE), ...structuredClone(base), id: "p" + Date.now(),
-    name: form.elements.name.value.trim() || base.name,
-    sizes: form.elements.sizes.value.trim(), shoeSizes: form.elements.shoeSizes.value.trim(),
-    subsFav: [...form.querySelectorAll('[name="subsFav"]:checked')].map(x => x.value),
+    name: form.elements.name.value.trim() || base.name, sizes, shoeSizes,
+    subs: [...form.querySelectorAll('[name="subs"]:checked')].map(x => x.value),
     minDiscount: +form.elements.minDiscount.value,
   };
+  if (sizes || shoeSizes) p.onlySize = p.strictSize = true;  // вписали размеры — показываем только подходящее
   S.profiles.push(p);
   S.active = p.id;
   if (first) S.notify = p.id;  // первый профиль сразу получает ежедневное уведомление
@@ -417,9 +460,9 @@ function renderSettings() {
           <div class="hint">Через запятую. Для детей можно рост (146, 152) и возраст (11, 12).</div></div>
         <div class="field"><label>Размеры обуви</label>
           <input type="text" name="shoeSizes" value="${esc(p.shoeSizes)}" placeholder="например: 37, 37.5, 38"></div>
-        <div class="field"><span class="label">Что интересно</span>${checks("cats", CATS, p.cats)}
-          <div class="hint">Ничего не выбрано — все категории.</div></div>
-        <div class="field"><span class="label">Больше всего интересует</span>${checks("subsFav", SUBS, p.subsFav || [])}
+        <div class="field"><span class="label">Что показывать</span>${subsChecks("subs", p.audience, p.subs || [])}
+          <div class="hint">В списке скидок и в уведомлении — только эти вещи. Ничего не выбрано — всё.</div></div>
+        <div class="field"><span class="label">Больше всего интересует</span>${subsChecks("subsFav", p.audience, p.subsFav || [])}
           <div class="hint">Эти вещи идут первыми в «Лучшее для меня» и в ежедневном уведомлении с горящими скидками.</div></div>
         <div class="field"><label>Любимые бренды (поднимаются выше)</label>
           <input type="text" name="brandsFav" value="${esc(p.brandsFav)}" placeholder="Nike, Adidas, Puma"></div>
@@ -444,7 +487,7 @@ function renderSettings() {
 const webPush = () => !bridge && "PushManager" in window && "serviceWorker" in navigator && "Notification" in window;
 function notifyProfile(p) {  // то, что нужно серверу для отбора скидок
   const keys = ["name", "audience", "stores", "cats", "subsFav", "brandsFav", "brandsHide", "minDiscount", "maxPrice",
-    "hideSuspicious", "onlySize", "sizes", "shoeSizes"];
+    "hideSuspicious", "onlySize", "strictSize", "sizes", "shoeSizes", "subs"];
   return Object.fromEntries(keys.map(k => [k, p[k]]));
 }
 let pushTimer;
@@ -661,6 +704,10 @@ $("#welcome").addEventListener("change", e => {
     const name = $("#welcome-form").elements.name;
     name.placeholder = PRESETS[e.target.value].name;
     $("#welcome-error").hidden = true;
+    // список вещей — под выбранный отдел (у мужчин — рубашки и плавки, без платьев); отмеченное сохраняем
+    const picked = [...$("#welcome").querySelectorAll('[name="subs"]:checked')].map(x => x.value);
+    $("#welcome-subs").classList.remove("muted");
+    $("#welcome-subs").innerHTML = subsChecks("subs", PRESETS[e.target.value].audience, picked);
   } else chip.classList.toggle("on", e.target.checked);
 });
 $("#welcome").addEventListener("input", e => {

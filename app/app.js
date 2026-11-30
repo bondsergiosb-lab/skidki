@@ -58,22 +58,31 @@ const PRESETS = {
   girls: { label: "Для дочери", emoji: "👧", name: "Дочь", audience: ["girls", "kids"], onlySize: true },
   boys: { label: "Для сына", emoji: "👦", name: "Сын", audience: ["boys", "kids"], onlySize: true },
 };
-// старые имена профилей по умолчанию → новые (у тех, кто установил раньше и не переименовывал сам)
-const RENAMED = { "Мама": "Ксюшику", "Старшая": "Алюне", "Младшие": "Соне и Тоне" };
+// Профили, которые первые версии создавали сами (семейные). Теперь каждый настраивает свой — их убираем.
+const OLD_DEFAULT_IDS = ["mom", "big", "small"];
 
 // ---------- состояние ----------
 const KEY = "skidki.v1";
 const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+function newId() {  // crypto.randomUUID есть не во всех браузерах (старые iPhone)
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  const h = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
 const S = {
   profiles: saved.profiles || [],
   active: saved.active ?? "",
   favs: saved.favs || {},
   notify: saved.notify || "",  // для какого профиля этот телефон получает ежедневное уведомление
-  device: saved.device || crypto.randomUUID(),  // номер подписки на уведомления в браузере
+  device: saved.device || newId(),  // номер подписки на уведомления в браузере
   pushSig: saved.pushSig || "",  // что последним отправили на сервер уведомлений
 };
+S.profiles = S.profiles.filter(p => !OLD_DEFAULT_IDS.includes(p.id));
+if (OLD_DEFAULT_IDS.includes(S.active)) S.active = "";
+if (OLD_DEFAULT_IDS.includes(S.notify)) S.notify = "";
 for (const p of S.profiles) {
-  if (RENAMED[p.name]) p.name = RENAMED[p.name];
   p.subsFav ||= [];
   // раньше выбирались только разделы (одежда, обувь…) — теперь конкретные вещи
   p.subs ||= (p.cats || []).length ? Object.keys(SUB_CAT).filter(k => p.cats.includes(SUB_CAT[k])) : [];
@@ -667,6 +676,10 @@ function showView(name) {
 }
 
 // ---------- события ----------
+// Safari на iPhone превращает касание в «click» только у кнопок, ссылок и элементов, у которых (или у предков,
+// кроме body и document) есть свой обработчик. Карточки товаров — не кнопки, поэтому пустой обработчик на <main>:
+// сами нажатия по-прежнему разбирает общий обработчик ниже.
+$("main").addEventListener("click", () => {});
 document.addEventListener("click", e => {
   const t = e.target;
   const favBtn = t.closest("[data-fav]");
@@ -788,6 +801,8 @@ async function load() {
     $("#updated").textContent = "обновлено " + d.toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   }
   if (!S.profiles.length) {  // первый запуск — сначала настройка
+    save();        // старые семейные профили убраны насовсем
+    syncNotify();  // и уведомление для них в Android-приложении выключено
     document.body.classList.add("onboarding");
     showView("welcome");
     return;

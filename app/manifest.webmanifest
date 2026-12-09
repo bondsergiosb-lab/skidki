@@ -1,7 +1,7 @@
 {
-  "name": "Скидки для своих",
-  "short_name": "Скидки для своих",
-  "lang": "ru",
+  "name": "Знижки для своїх",
+  "short_name": "Знижки для своїх",
+  "lang": "uk",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

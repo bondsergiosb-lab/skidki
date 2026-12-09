@@ -104,10 +104,10 @@ def pick(items: list[dict], p: dict, sent: dict[str, float], limit: int = COUNT)
 
 def plural(n: int) -> str:
     if n % 10 == 1 and n % 100 != 11:
-        return "горящая скидка"
+        return "гаряча знижка"
     if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
-        return "горящие скидки"
-    return "горящих скидок"
+        return "гарячі знижки"
+    return "гарячих знижок"
 
 
 def message(p: dict, hot: list[dict], stores: dict, site: str) -> dict:
@@ -115,7 +115,7 @@ def message(p: dict, hot: list[dict], stores: dict, site: str) -> dict:
     lines = [f"−{it['r']}% · {round(it['p']):,} ₴ · {it['t']}".replace(",", " ") +
              (f" — {stores[it['s']]['name']}" if it["s"] in stores else "") for it in hot[:3]]
     return {
-        "title": f"{name + ', с' if name else 'С'}егодня {len(hot)} {plural(len(hot))} 🔥",
+        "title": f"{name + ', с' if name else 'С'}ьогодні {len(hot)} {plural(len(hot))} 🔥",
         "body": "\n".join(lines),
         "url": site + "#hot=" + ",".join(it["id"] for it in hot),
     }

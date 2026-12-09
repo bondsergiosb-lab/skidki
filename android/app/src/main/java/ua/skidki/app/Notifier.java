@@ -151,7 +151,7 @@ final class Notifier {
     private static void show(Context c, JSONObject profile, List<JSONObject> hot, JSONObject data) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Горящие скидки", NotificationManager.IMPORTANCE_DEFAULT));
+            nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Гарячі знижки", NotificationManager.IMPORTANCE_DEFAULT));
         }
         String name = profile.optString("name", "");
         String title;
@@ -170,10 +170,10 @@ final class Notifier {
             }
         }
         if (hot.isEmpty()) {
-            title = (name.isEmpty() ? "" : name + ", ") + "сегодня новых горящих скидок по вашему выбору нет";
+            title = (name.isEmpty() ? "" : name + ", ") + "сьогодні нових гарячих знижок за вашим вибором немає";
         } else {
-            title = (name.isEmpty() ? "" : name + ", ") + "сегодня " + hot.size() + " " + plural(hot.size()) + " 🔥";
-            if (hot.size() > 7) inbox.setSummaryText("и ещё " + (hot.size() - 7) + " — нажмите, чтобы посмотреть");
+            title = (name.isEmpty() ? "" : name + ", ") + "сьогодні " + hot.size() + " " + plural(hot.size()) + " 🔥";
+            if (hot.size() > 7) inbox.setSummaryText("і ще " + (hot.size() - 7) + " — натисніть, щоб переглянути");
         }
         inbox.setBigContentTitle(title);
 
@@ -185,7 +185,7 @@ final class Notifier {
         nb.setSmallIcon(R.drawable.ic_notify)
                 .setColor(0xFFE8457A)
                 .setContentTitle(title)
-                .setContentText(hot.isEmpty() ? "Загляните завтра или ослабьте фильтры профиля"
+                .setContentText(hot.isEmpty() ? "Загляньте завтра або послабте фільтри профілю"
                         : "−" + hot.get(0).optInt("r") + "% · " + hot.get(0).optString("t"))
                 .setStyle(hot.isEmpty() ? null : inbox)
                 .setContentIntent(pi)
@@ -204,9 +204,9 @@ final class Notifier {
 
     private static String plural(int n) {
         int m10 = n % 10, m100 = n % 100;
-        if (m10 == 1 && m100 != 11) return "горящая скидка";
-        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "горящие скидки";
-        return "горящих скидок";
+        if (m10 == 1 && m100 != 11) return "гаряча знижка";
+        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "гарячі знижки";
+        return "гарячих знижок";
     }
 
     private static Map<String, Double> loadSent(SharedPreferences sp) {

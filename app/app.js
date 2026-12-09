@@ -1,12 +1,12 @@
-// Скидки для своих — проверенные скидки. Данные: data/meta.json + части w/m/k.json (обновляются раз в день).
+// Знижки для своїх — перевірені знижки. Данные: data/meta.json + части w/m/k.json (обновляются раз в день).
 
-const CATS = { clothes: "Одежда", shoes: "Обувь", bags: "Сумки", accessories: "Аксессуары" };
+const CATS = { clothes: "Одяг", shoes: "Взуття", bags: "Сумки", accessories: "Аксесуари" };
 const SUBS = {
-  outerwear: "Верхняя одежда", dresses: "Платья и юбки", knit: "Свитера и худи", tops: "Футболки и топы",
-  shirts: "Рубашки и блузки", bottoms: "Брюки и джинсы", shorts: "Шорты", suits: "Костюмы и пиджаки",
-  underwear: "Бельё, пижамы, носки", swim: "Купальники и плавки",
-  sneakers: "Кроссовки и кеды", boots: "Ботинки и сапоги", shoes: "Туфли и сандалии", slippers: "Тапочки и шлёпанцы",
-  bags: "Сумки и рюкзаки", accessories: "Шапки, шарфы, ремни и др.",
+  outerwear: "Верхній одяг", dresses: "Сукні та спідниці", knit: "Светри та худі", tops: "Футболки та топи",
+  shirts: "Сорочки та блузки", bottoms: "Штани та джинси", shorts: "Шорти", suits: "Костюми та піджаки",
+  underwear: "Білизна, піжами, шкарпетки", swim: "Купальники та плавки",
+  sneakers: "Кросівки та кеди", boots: "Черевики та чоботи", shoes: "Туфлі та сандалі", slippers: "Капці та шльопанці",
+  bags: "Сумки та рюкзаки", accessories: "Шапки, шарфи, ремені тощо",
 };
 const SUB_CAT = {
   outerwear: "clothes", dresses: "clothes", knit: "clothes", tops: "clothes", shirts: "clothes", bottoms: "clothes",
@@ -15,11 +15,11 @@ const SUB_CAT = {
 };
 // Подписи для мужского и женского профиля (у мужчин нет платьев, «купальники» — это плавки и т. д.)
 const SUBS_MEN = {
-  tops: "Футболки и поло", shirts: "Рубашки", underwear: "Бельё и носки", swim: "Плавки", boots: "Ботинки",
-  shoes: "Туфли, лоферы, сандалии", accessories: "Шапки, ремни, кошельки и др.",
+  tops: "Футболки та поло", shirts: "Сорочки", underwear: "Білизна та шкарпетки", swim: "Плавки", boots: "Черевики",
+  shoes: "Туфлі, лофери, сандалі", accessories: "Шапки, ремені, гаманці тощо",
 };
-const SUBS_WOMEN = { swim: "Купальники", shoes: "Туфли и босоножки" };
-const GROUPS = [["Одежда", ["clothes"]], ["Обувь", ["shoes"]], ["Сумки и аксессуары", ["bags", "accessories"]]];
+const SUBS_WOMEN = { swim: "Купальники", shoes: "Туфлі та босоніжки" };
+const GROUPS = [["Одяг", ["clothes"]], ["Взуття", ["shoes"]], ["Сумки та аксесуари", ["bags", "accessories"]]];
 function subsLabels(audience = []) {
   const male = audience.some(a => a === "men" || a === "boys"), female = audience.some(a => a === "women" || a === "girls");
   if (male && !female) {
@@ -29,20 +29,20 @@ function subsLabels(audience = []) {
   return female && !male ? { ...SUBS, ...SUBS_WOMEN } : SUBS;
 }
 const AUD = {
-  women: "Женское", men: "Мужское", girls: "Для девочек", boys: "Для мальчиков",
-  kids: "Детское (пол не указан)", unisex: "Унисекс",
+  women: "Жіноче", men: "Чоловіче", girls: "Для дівчаток", boys: "Для хлопчиків",
+  kids: "Дитяче (стать не вказана)", unisex: "Унісекс",
 };
 // В какой части данных лежат товары для кого (унисекс есть и в женской, и в мужской — берём ту, что уже нужна)
 const SHARD_OF = { women: "w", unisex: "w", men: "m", girls: "k", boys: "k", kids: "k" };
 const FLAGS = {
-  ver: ["✓ проверено", "", "Скидка подтверждена: товар действительно продавался по старой цене."],
-  low: ["мин. цена за 60 дн", "", "Самая низкая цена за всё время наблюдений (до 60 дней)."],
-  drop: ["подешевело сегодня", "hot", "Цена снизилась со вчерашнего дня."],
-  new: ["новое", "hot", "Товар со скидкой появился сегодня."],
-  infl: ["завышенная старая цена", "warn", "Недавно товар продавался без скидки почти по нынешней цене — «старая цена» нарисована. Такие товары по умолчанию скрыты."],
-  up: ["уже было дешевле", "warn", "За последние 30 дней товар уже продавался по такой же или меньшей цене."],
-  perm: ["давно по этой цене", "warn", "«Скидка» не меняется больше месяца — скорее всего, это обычная цена."],
-  huge: ["неправдоподобная скидка", "warn", "На маркетплейсе продавец сам пишет старую цену, а −85% и больше почти всегда означает нарисованную цену. Такие товары по умолчанию скрыты."],
+  ver: ["✓ перевірено", "", "Знижку підтверджено: товар справді продавався за старою ціною."],
+  low: ["мін. ціна за 60 дн", "", "Найнижча ціна за весь час спостережень (до 60 днів)."],
+  drop: ["подешевшало сьогодні", "hot", "Ціна знизилася від учорашнього дня."],
+  new: ["нове", "hot", "Товар зі знижкою з'явився сьогодні."],
+  infl: ["завищена стара ціна", "warn", "Нещодавно товар продавався без знижки майже за теперішньою ціною — «стару ціну» намальовано. Такі товари за замовчуванням приховано."],
+  up: ["уже було дешевше", "warn", "За останні 30 днів товар уже продавався за такою самою або нижчою ціною."],
+  perm: ["давно за цією ціною", "warn", "«Знижка» не змінюється понад місяць — найімовірніше, це звичайна ціна."],
+  huge: ["неправдоподібна знижка", "warn", "На маркетплейсі продавець сам пише стару ціну, а −85% і більше майже завжди означає намальовану ціну. Такі товари за замовчуванням приховано."],
 };
 const SUSPICIOUS = ["infl", "perm", "huge"];
 
@@ -53,10 +53,10 @@ const DEFAULT_PROFILE = {
 };
 // Первый запуск: для кого ищем скидки
 const PRESETS = {
-  women: { label: "Женское — для себя", emoji: "👩", name: "Я", audience: ["women", "unisex"] },
-  men: { label: "Мужское — для себя", emoji: "👨", name: "Я", audience: ["men", "unisex"] },
-  girls: { label: "Для дочери", emoji: "👧", name: "Дочь", audience: ["girls", "kids"], onlySize: true },
-  boys: { label: "Для сына", emoji: "👦", name: "Сын", audience: ["boys", "kids"], onlySize: true },
+  women: { label: "Жіноче — для себе", emoji: "👩", name: "Я", audience: ["women", "unisex"] },
+  men: { label: "Чоловіче — для себе", emoji: "👨", name: "Я", audience: ["men", "unisex"] },
+  girls: { label: "Для доньки", emoji: "👧", name: "Донька", audience: ["girls", "kids"], onlySize: true },
+  boys: { label: "Для сина", emoji: "👦", name: "Син", audience: ["boys", "kids"], onlySize: true },
 };
 // Профили, которые первые версии создавали сами (семейные). Теперь каждый настраивает свой — их убираем.
 const OLD_DEFAULT_IDS = ["mom", "big", "small"];
@@ -113,7 +113,10 @@ const list = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
 const lower = s => s.toLowerCase();
 const sizeTokens = s => s.toUpperCase().replace(/,/g, ".").split(/[^0-9A-ZА-ЯІЇЄҐ.]+/).filter(Boolean);
 const EPOCH = Date.UTC(2024, 0, 1);
-const dayToDate = d => new Date(EPOCH + d * 864e5).toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+const dayToDate = d => new Date(EPOCH + d * 864e5).toLocaleDateString("uk-UA", { day: "numeric", month: "long" });
+// 1 товар, 2 товари, 5 товарів
+const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one
+  : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
 async function fetchJson(url) {
@@ -235,7 +238,7 @@ async function ensureData(profiles = S.profiles) {
 
 // ---------- отрисовка ----------
 function renderProfiles() {
-  const chips = [...(S.profiles.length > 1 ? [{ id: "all", name: "Все", emoji: "✨" }] : []), ...S.profiles];
+  const chips = [...(S.profiles.length > 1 ? [{ id: "all", name: "Усі", emoji: "✨" }] : []), ...S.profiles];
   $("#profiles").innerHTML = chips.map(p =>
     `<button class="chip ${p.id === profile().id ? "on" : ""}" data-id="${esc(p.id)}">${esc(p.emoji)} ${esc(p.name)}</button>`).join("");
 }
@@ -248,11 +251,11 @@ function renderCats(f) {
     cc[it.c] = (cc[it.c] || 0) + 1;
     if (it.c === ui.cat) sc[it.sc] = (sc[it.sc] || 0) + 1;
   }
-  $("#cats").innerHTML = [["", "Все", total], ...Object.entries(CATS).filter(([k]) => cc[k]).map(([k, v]) => [k, v, cc[k]])]
+  $("#cats").innerHTML = [["", "Усі", total], ...Object.entries(CATS).filter(([k]) => cc[k]).map(([k, v]) => [k, v, cc[k]])]
     .map(([k, v, n]) => `<button class="chip ${ui.cat === k ? "on" : ""}" data-cat="${k}">${v}<span class="n">${n}</span></button>`).join("");
   const subs = Object.entries(sc).sort((a, b) => b[1] - a[1]);
   $("#subcats").innerHTML = ui.cat && subs.length > 1
-    ? [["", "Все", 0], ...subs.map(([k, n]) => [k, subsLabels(f.audience)[k] || SUBS[k] || k, n])]
+    ? [["", "Усі", 0], ...subs.map(([k, n]) => [k, subsLabels(f.audience)[k] || SUBS[k] || k, n])]
         .map(([k, v, n]) => `<button class="chip ${ui.sub === k ? "on" : ""}" data-sub="${k}">${v}${n ? `<span class="n">${n}</span>` : ""}</button>`).join("")
     : "";
 }
@@ -269,7 +272,7 @@ function cardHtml(it, extra = "") {
   return `<article class="item ${extra}" data-id="${esc(it.id)}">
     <div class="img"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(it.i)}" alt="">
       ${it.r ? `<span class="badge">−${it.r}%</span>` : ""}
-      <button class="fav ${fav}" data-fav="${esc(it.id)}" aria-label="В избранное"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg></button>
+      <button class="fav ${fav}" data-fav="${esc(it.id)}" aria-label="До обраного"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg></button>
     </div>
     <div class="body">
       <div class="price">${money(it.p)}${it.o ? `<s>${money(it.o)}</s>` : ""}</div>
@@ -286,7 +289,7 @@ function render() {
   ui.list.sort(SORTS[ui.sort]);
   ui.shown = 0;
   $("#grid").innerHTML = "";
-  $("#count").textContent = `${ui.list.length} товаров`;
+  $("#count").textContent = `${ui.list.length} ${plural(ui.list.length, "товар", "товари", "товарів")}`;
   $("#empty").hidden = ui.list.length > 0;
   const changed = filterDiff();
   $("#filter-count").hidden = !changed;
@@ -312,22 +315,22 @@ function openDetail(id) {
   const want = wantedSizes(it, f);
   const store = DATA.stores[it.s]?.name || it.s;
   const lines = [];
-  if (it.d && it.d - it.r >= 3) lines.push(`Магазин пишет −${it.d}%, но по нашим наблюдениям реальная скидка −${it.r}%.`);
+  if (it.d && it.d - it.r >= 3) lines.push(`Магазин пише −${it.d}%, але за нашими спостереженнями реальна знижка −${it.r}%.`);
   for (const x of it.f || []) if (FLAGS[x]) lines.push(FLAGS[x][2]);
-  if (it.m && it.m < it.p) lines.push(`Минимальная цена за 60 дней: ${money(it.m)}.`);
-  if (it.n) lines.push(`Отслеживаем этот товар с ${dayToDate(it.n)}.`);
+  if (it.m && it.m < it.p) lines.push(`Мінімальна ціна за 60 днів: ${money(it.m)}.`);
+  if (it.n) lines.push(`Відстежуємо цей товар з ${dayToDate(it.n)}.`);
   $("#detail-body").innerHTML = `
     <img class="detail-img" referrerpolicy="no-referrer" src="${esc(it.i)}" alt="">
     <div class="detail-price">${money(it.p)}${it.o ? `<s>${money(it.o)}</s>` : ""} ${it.r ? `<span class="badge" style="position:static">−${it.r}%</span>` : ""}</div>
     <div>${esc(it.t)}</div>
     <div class="meta">${[...brandAndStore(it), subsLabels([it.a])[it.sc] || SUBS[it.sc]].filter(Boolean).map(esc).join(" · ")}</div>
     ${lines.length ? `<div class="explain">${lines.map(esc).join("<br>")}</div>` : ""}
-    ${it.z && it.z.length ? `<div class="label">Размеры в наличии</div>
+    ${it.z && it.z.length ? `<div class="label">Розміри в наявності</div>
       <div class="sizes">${it.z.map(s => `<span class="${want.length && sizeMatch([s], want) ? "mine" : ""}">${esc(s)}</span>`).join("")}</div>`
-      : `<p class="muted">Магазин не показывает размеры в каталоге — уточните на сайте.</p>`}
-    <a class="btn-primary" href="${esc(it.u)}" target="_blank" rel="noopener">Открыть в ${esc(store)}</a>
+      : `<p class="muted">Магазин не показує розміри в каталозі — уточніть на сайті.</p>`}
+    <a class="btn-primary" href="${esc(it.u)}" target="_blank" rel="noopener">Відкрити в ${esc(store)}</a>
     <div style="height:8px"></div>
-    <button type="button" class="btn-secondary" data-fav="${esc(it.id)}">${S.favs[it.id] ? "Убрать из избранного" : "♡ В избранное"}</button>`;
+    <button type="button" class="btn-secondary" data-fav="${esc(it.id)}">${S.favs[it.id] ? "Прибрати з обраного" : "♡ До обраного"}</button>`;
   $("#detail").showModal();
 }
 
@@ -343,7 +346,7 @@ function toggleFav(id) {
   save();
   document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b => {
     b.classList.toggle("on", !!S.favs[id]);
-    if (!b.classList.contains("fav")) b.textContent = S.favs[id] ? "Убрать из избранного" : "♡ В избранное";
+    if (!b.classList.contains("fav")) b.textContent = S.favs[id] ? "Прибрати з обраного" : "♡ До обраного";
   });
   if ($("#view-favs").classList.contains("active")) renderFavs();
 }
@@ -354,9 +357,9 @@ function renderFavs() {
     const cur = byId.get(snap.id);
     const it = cur || snap;
     let note = "";
-    if (!cur) note = `<span class="tag warn">нет в сегодняшних скидках</span>`;
-    else if (cur.p < snap.savedPrice) note = `<span class="tag hot">подешевело: было ${money(snap.savedPrice)}</span>`;
-    else if (cur.p > snap.savedPrice) note = `<span class="tag warn">подорожало: было ${money(snap.savedPrice)}</span>`;
+    if (!cur) note = `<span class="tag warn">немає в сьогоднішніх знижках</span>`;
+    else if (cur.p < snap.savedPrice) note = `<span class="tag hot">подешевшало: було ${money(snap.savedPrice)}</span>`;
+    else if (cur.p > snap.savedPrice) note = `<span class="tag warn">подорожчало: було ${money(snap.savedPrice)}</span>`;
     return cardHtml({ ...it, f: [] }, cur ? "" : "gone").replace('<div class="tags"></div>', `<div class="tags">${note}</div>`);
   }).join("");
 }
@@ -374,23 +377,23 @@ function subsChecks(name, audience, selected) {
 }
 function audienceField(f) {
   return `<div class="field"><span class="label">Для кого</span>${checks("audience", AUD, f.audience)}
-      <div class="hint">Ничего не выбрано — показывать всё.</div></div>`;
+      <div class="hint">Нічого не вибрано — показувати все.</div></div>`;
 }
 function filterFields(f, prefix, withAudience = true) {
   const stores = Object.fromEntries(Object.entries(DATA.stores).map(([k, v]) => [k, v.name]));
   return `
-    <div class="field"><label>Скидка от <b data-out="${prefix}minDiscount">${f.minDiscount}</b>%</label>
+    <div class="field"><label>Знижка від <b data-out="${prefix}minDiscount">${f.minDiscount}</b>%</label>
       <input type="range" name="minDiscount" min="10" max="80" step="5" value="${f.minDiscount}"></div>
-    <div class="field"><label>Цена до, ₴</label>
-      <input type="number" name="maxPrice" inputmode="numeric" placeholder="без ограничения" value="${f.maxPrice || ""}"></div>
+    <div class="field"><label>Ціна до, ₴</label>
+      <input type="number" name="maxPrice" inputmode="numeric" placeholder="без обмеження" value="${f.maxPrice || ""}"></div>
     ${withAudience ? audienceField(f) : ""}
-    <div class="field"><span class="label">Магазины</span>${checks("stores", stores, f.stores)}
-      <div class="hint">Ничего не выбрано — все магазины.</div></div>
-    <label class="toggle">Только мои размеры<input type="checkbox" name="onlySize" ${f.onlySize ? "checked" : ""}></label>
-    <label class="toggle">Скрывать товары, где магазин не указал размеры<input type="checkbox" name="strictSize" ${f.strictSize ? "checked" : ""}></label>
-    <div class="hint">Работает вместе с «Только мои размеры». Многие магазины (adidas, Colin's, Solmar…) размеры
-      в каталоге не показывают — выключите, чтобы видеть и их товары.</div>
-    <label class="toggle">Скрывать сомнительные скидки<input type="checkbox" name="hideSuspicious" ${f.hideSuspicious ? "checked" : ""}></label>`;
+    <div class="field"><span class="label">Магазини</span>${checks("stores", stores, f.stores)}
+      <div class="hint">Нічого не вибрано — усі магазини.</div></div>
+    <label class="toggle">Лише мої розміри<input type="checkbox" name="onlySize" ${f.onlySize ? "checked" : ""}></label>
+    <label class="toggle">Приховувати товари, де магазин не вказав розміри<input type="checkbox" name="strictSize" ${f.strictSize ? "checked" : ""}></label>
+    <div class="hint">Працює разом із «Лише мої розміри». Багато магазинів (adidas, Colin's, Solmar…) не показують
+      розміри в каталозі — вимкніть, щоб бачити і їхні товари.</div>
+    <label class="toggle">Приховувати сумнівні знижки<input type="checkbox" name="hideSuspicious" ${f.hideSuspicious ? "checked" : ""}></label>`;
 }
 function readFields(form, target) {
   target.minDiscount = +form.elements.minDiscount.value;
@@ -404,7 +407,7 @@ function readFields(form, target) {
 }
 function openFilters() {
   $("#filters-body").innerHTML = filterFields(ui.f, "flt-") +
-    (S.active !== "all" ? `<div class="sheet-foot"><button type="button" id="save-to-profile" class="btn-secondary">Сохранить в профиль «${esc(profile().name)}»</button></div>` : "");
+    (S.active !== "all" ? `<div class="sheet-foot"><button type="button" id="save-to-profile" class="btn-secondary">Зберегти в профіль «${esc(profile().name)}»</button></div>` : "");
   $("#filters").showModal();
 }
 
@@ -412,27 +415,28 @@ function openFilters() {
 function renderWelcome() {
   const first = !S.profiles.length;
   $("#welcome").innerHTML = `
-    ${first ? `<h2>Добро пожаловать!</h2>
-      <p>Каждое утро приложение собирает скидки на одежду, обувь, сумки и аксессуары в ${Object.keys(DATA.stores).length || "десятках"}
-        магазинов Украины, проверяет, что скидка <b>настоящая</b>, и показывает лучшее под ваши размеры и вкус.
-        Настройте поиск — это займёт минуту. Всё хранится только на вашем телефоне.</p>`
-      : `<h2>Новый профиль</h2><p class="muted">Например, для мужа, дочери или сына — у каждого свои размеры и фильтры.</p>`}
+    ${first ? `<h2>Ласкаво просимо!</h2>
+      <p>Щоранку застосунок збирає знижки на одяг, взуття, сумки та аксесуари з інтернет-магазинів України
+        ${Object.keys(DATA.stores).length ? `(зараз їх ${Object.keys(DATA.stores).length})` : ""}, перевіряє, що знижка
+        <b>справжня</b>, і показує найкраще під ваші розміри та смак. Налаштуйте пошук — це займе хвилину.
+        Усе зберігається лише на вашому телефоні.</p>`
+      : `<h2>Новий профіль</h2><p class="muted">Наприклад, для чоловіка, дружини, доньки чи сина — у кожного свої розміри й фільтри.</p>`}
     <form id="welcome-form">
-      <div class="field"><span class="label">Для кого ищем скидки</span>
+      <div class="field"><span class="label">Для кого шукаємо знижки</span>
         ${checks("preset", Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, `${v.emoji} ${v.label}`])), [], "radio")}</div>
-      <div class="field"><label>Имя профиля</label><input type="text" name="name" placeholder="например: Я, Аня, Сын"></div>
-      <div class="field"><label>Размеры одежды</label>
-        <input type="text" name="sizes" placeholder="например: S, M, 44  или для детей: 146, 152">
-        <div class="hint">Через запятую. Можно пропустить и заполнить потом в «Настройках».</div></div>
-      <div class="field"><label>Размеры обуви</label><input type="text" name="shoeSizes" placeholder="например: 37, 38"></div>
-      <div class="field"><span class="label">Что показывать</span>
-        <div id="welcome-subs" class="muted">Сначала выберите, для кого ищем скидки.</div>
-        <div class="hint">В списке скидок и в уведомлении будут только эти вещи. Ничего не выбрано — всё.</div></div>
-      <div class="field"><label>Скидка от <b data-out="w-minDiscount">30</b>%</label>
+      <div class="field"><label>Ім'я профілю</label><input type="text" name="name" placeholder="наприклад: Я, Аня, Син"></div>
+      <div class="field"><label>Розміри одягу</label>
+        <input type="text" name="sizes" placeholder="наприклад: S, M, 44  або для дітей: 146, 152">
+        <div class="hint">Через кому. Можна пропустити й заповнити потім у «Налаштуваннях».</div></div>
+      <div class="field"><label>Розміри взуття</label><input type="text" name="shoeSizes" placeholder="наприклад: 37, 38"></div>
+      <div class="field"><span class="label">Що показувати</span>
+        <div id="welcome-subs" class="muted">Спершу виберіть, для кого шукаємо знижки.</div>
+        <div class="hint">У стрічці знижок і в сповіщенні будуть лише ці речі. Нічого не вибрано — усе.</div></div>
+      <div class="field"><label>Знижка від <b data-out="w-minDiscount">30</b>%</label>
         <input type="range" name="minDiscount" min="10" max="80" step="5" value="30"></div>
-      <p id="welcome-error" class="bad" hidden>Выберите, для кого ищем скидки.</p>
-      <button class="btn-primary" type="submit">${first ? "Показать скидки" : "Создать профиль"}</button>
-      ${first ? "" : `<div style="height:8px"></div><button type="button" class="btn-secondary" data-view-go="settings">Отмена</button>`}
+      <p id="welcome-error" class="bad" hidden>Виберіть, для кого шукаємо знижки.</p>
+      <button class="btn-primary" type="submit">${first ? "Показати знижки" : "Створити профіль"}</button>
+      ${first ? "" : `<div style="height:8px"></div><button type="button" class="btn-secondary" data-view-go="settings">Скасувати</button>`}
     </form>`;
 }
 async function createProfile(form) {
@@ -453,7 +457,7 @@ async function createProfile(form) {
   save();
   document.body.classList.remove("onboarding");
   if (first) syncNotify(true);  // запрос разрешения — пока ещё идёт нажатие на кнопку
-  try { await ensureData(); } catch { $("#updated").textContent = "нет связи"; }
+  try { await ensureData(); } catch { $("#updated").textContent = "немає зв'язку"; }
   setProfile(p.id);
   showView("deals");
 }
@@ -464,33 +468,33 @@ function renderSettings() {
     <details class="profile-card" data-pid="${esc(p.id)}">
       <summary>${esc(p.emoji)} ${esc(p.name)}</summary>
       <form class="inner">
-        <div class="field"><label>Имя и смайлик</label>
+        <div class="field"><label>Ім'я та смайлик</label>
           <div style="display:flex;gap:8px"><input type="text" name="emoji" value="${esc(p.emoji)}" style="width:64px">
           <input type="text" name="name" value="${esc(p.name)}"></div></div>
         ${audienceField(p)}
-        <div class="field"><label>Размеры одежды</label>
-          <input type="text" name="sizes" value="${esc(p.sizes)}" placeholder="например: S, M, 44  или  146, 152, 11">
-          <div class="hint">Через запятую. Для детей можно рост (146, 152) и возраст (11, 12).</div></div>
-        <div class="field"><label>Размеры обуви</label>
-          <input type="text" name="shoeSizes" value="${esc(p.shoeSizes)}" placeholder="например: 37, 37.5, 38"></div>
-        <div class="field"><span class="label">Что показывать</span><div data-subs="subs">${subsChecks("subs", p.audience, p.subs || [])}</div>
-          <div class="hint">В списке скидок и в уведомлении — только эти вещи. Ничего не выбрано — всё.</div></div>
-        <div class="field"><span class="label">Больше всего интересует</span><div data-subs="subsFav">${subsChecks("subsFav", p.audience, p.subsFav || [])}</div>
-          <div class="hint">Эти вещи идут первыми в «Лучшее для меня» и в ежедневном уведомлении с горящими скидками.</div></div>
-        <div class="field"><label>Любимые бренды (поднимаются выше)</label>
+        <div class="field"><label>Розміри одягу</label>
+          <input type="text" name="sizes" value="${esc(p.sizes)}" placeholder="наприклад: S, M, 44  або  146, 152, 11">
+          <div class="hint">Через кому. Для дітей можна зріст (146, 152) і вік (11, 12).</div></div>
+        <div class="field"><label>Розміри взуття</label>
+          <input type="text" name="shoeSizes" value="${esc(p.shoeSizes)}" placeholder="наприклад: 37, 37.5, 38"></div>
+        <div class="field"><span class="label">Що показувати</span><div data-subs="subs">${subsChecks("subs", p.audience, p.subs || [])}</div>
+          <div class="hint">У стрічці знижок і в сповіщенні — лише ці речі. Нічого не вибрано — усе.</div></div>
+        <div class="field"><span class="label">Найбільше цікавить</span><div data-subs="subsFav">${subsChecks("subsFav", p.audience, p.subsFav || [])}</div>
+          <div class="hint">Ці речі йдуть першими в «Найкраще для мене» і в щоденному сповіщенні з гарячими знижками.</div></div>
+        <div class="field"><label>Улюблені бренди (піднімаються вище)</label>
           <input type="text" name="brandsFav" value="${esc(p.brandsFav)}" placeholder="Nike, Adidas, Puma"></div>
-        <div class="field"><label>Не показывать бренды</label>
-          <input type="text" name="brandsHide" value="${esc(p.brandsHide)}" placeholder="через запятую"></div>
+        <div class="field"><label>Не показувати бренди</label>
+          <input type="text" name="brandsHide" value="${esc(p.brandsHide)}" placeholder="через кому"></div>
         ${filterFields(p, p.id + "-", false)}
-        <div class="row-btns"><button type="button" class="btn-secondary" data-del="${esc(p.id)}">Удалить профиль</button></div>
+        <div class="row-btns"><button type="button" class="btn-secondary" data-del="${esc(p.id)}">Видалити профіль</button></div>
       </form>
     </details>`).join("") +
-    `<button type="button" class="btn-secondary" id="add-profile">+ Добавить профиль</button>`;
+    `<button type="button" class="btn-secondary" id="add-profile">+ Додати профіль</button>`;
 
   const st = Object.values(DATA.stores);
   $("#store-status").innerHTML = st.length ? st.map(s => `<div class="store-row"><span>${esc(s.name)}</span>
-    <span class="${s.ok ? "ok" : "bad"}">${s.ok ? `${s.deals} скидок` : `не ответил, данные от ${s.stale_since ? new Date(s.stale_since).toLocaleDateString("ru-RU") : "—"}`}</span></div>`).join("")
-    : `<p class="muted">Данные ещё не загружены.</p>`;
+    <span class="${s.ok ? "ok" : "bad"}">${s.ok ? `${s.deals} ${plural(s.deals, "знижка", "знижки", "знижок")}` : `не відповів, дані від ${s.stale_since ? new Date(s.stale_since).toLocaleDateString("uk-UA") : "—"}`}</span></div>`).join("")
+    : `<p class="muted">Дані ще не завантажено.</p>`;
   $(".legend").innerHTML = Object.values(FLAGS).map(([t, cls, d]) => `<li><span class="tag ${cls}">${t}</span> ${esc(d)}</li>`).join("");
   renderNotify();
 }
@@ -543,67 +547,69 @@ async function syncPush() {
 function renderNotify() {
   const el = $("#notify");
   const chooser = () => {
-    const options = [{ id: "", name: "Не присылать", emoji: "🔕" }, ...S.profiles];
-    return `<p>Каждое утро, когда скидки обновятся, придёт уведомление с 20 самыми горящими скидками для выбранного профиля —
-        с учётом размеров, фильтров, «больше всего интересует» и любимых брендов. Уже присланные не повторяются, пока не подешевеют.</p>
-      <div class="field"><span class="label">Присылать на этот телефон для</span>
+    const options = [{ id: "", name: "Не надсилати", emoji: "🔕" }, ...S.profiles];
+    return `<p>Щоранку, коли знижки оновляться, прийде сповіщення з 20 найгарячішими знижками для вибраного профілю —
+        з урахуванням розмірів, фільтрів, «найбільше цікавить» і улюблених брендів. Уже надіслані не повторюються, доки не подешевшають.</p>
+      <div class="field"><span class="label">Надсилати на цей телефон для</span>
         <div class="checks">${options.map(p => `<label class="chip ${S.notify === p.id ? "on" : ""}">
           <input type="radio" hidden name="notify" value="${esc(p.id)}" ${S.notify === p.id ? "checked" : ""}>${esc(p.emoji)} ${esc(p.name)}</label>`).join("")}</div></div>`;
   };
   if (bridge) {
     el.innerHTML = chooser() +
-      `${S.notify && !bridge.permissionGranted() ? `<p class="bad">Уведомления запрещены в настройках телефона — разрешите их для приложения «Скидки для своих».</p>` : ""}
-      ${S.notify ? `<button type="button" id="notify-test" class="btn-secondary">Прислать сейчас (проверка)</button>` : ""}`;
+      `${S.notify && !bridge.permissionGranted() ? `<p class="bad">Сповіщення заборонено в налаштуваннях телефона — дозвольте їх для застосунку «Знижки для своїх».</p>` : ""}
+      ${S.notify ? `<button type="button" id="notify-test" class="btn-secondary">Надіслати зараз (перевірка)</button>` : ""}`;
     return;
   }
   if (/SkidkiApp\//.test(navigator.userAgent)) {
-    el.innerHTML = `<p>Чтобы каждое утро получать 20 самых горящих скидок, обновите приложение:
-      <a href="install.html">скачайте новую версию</a> и установите поверх старой — настройки и избранное сохранятся.</p>`;
+    el.innerHTML = `<p>Щоб щоранку отримувати 20 найгарячіших знижок, оновіть застосунок:
+      <a href="install.html">завантажте нову версію</a> і встановіть поверх старої — налаштування й обране збережуться.</p>`;
     return;
   }
   if (!PUSH.endpoint) {  // сервер уведомлений для браузера и iPhone пока не подключён
     el.innerHTML = isIOS
-      ? `<p>На iPhone ежедневных уведомлений пока нет — заглядывайте в приложение: скидки обновляются каждый день.</p>`
-      : `<p>Ежедневные уведомления с горящими скидками приходят в приложении для Android
-          (<a href="install.html">установить</a>). В браузере и на iPhone их пока нет.</p>`;
+      ? `<p>На iPhone щоденних сповіщень поки немає — заглядайте в застосунок: знижки оновлюються щодня.</p>`
+      : `<p>Щоденні сповіщення з гарячими знижками приходять у застосунку для Android
+          (<a href="install.html">встановити</a>). У браузері та на iPhone їх поки немає.</p>`;
     return;
   }
   if (isIOS && !standalone) {
-    el.innerHTML = `<p>На iPhone уведомления работают, когда приложение добавлено на экран «Домой»:</p>
-      <ol><li>Нажмите <b>«Поделиться»</b> <span aria-hidden="true">⬆️</span> внизу Safari.</li>
-      <li>Выберите <b>«На экран „Домой“»</b> → <b>«Добавить»</b>.</li>
-      <li>Откройте «Скидки» с иконки на экране и включите уведомления здесь, в «Настройках».</li></ol>
-      <p class="muted">Нужна iOS 16.4 или новее. Настройки, сделанные в Safari, придётся повторить в приложении с иконки.</p>`;
+    el.innerHTML = `<p>На iPhone сповіщення працюють, коли застосунок додано на початковий екран:</p>
+      <ol><li>Натисніть <b>«Поділитися»</b> <span aria-hidden="true">⬆️</span> унизу Safari.</li>
+      <li>Виберіть <b>«На початковий екран»</b> → <b>«Додати»</b>.</li>
+      <li>Відкрийте «Знижки» з іконки на екрані й увімкніть сповіщення тут, у «Налаштуваннях».</li></ol>
+      <p class="muted">Потрібна iOS 16.4 або новіша. Налаштування, зроблені в Safari, доведеться повторити в застосунку з іконки.</p>`;
     return;
   }
   if (!webPush()) {
-    el.innerHTML = `<p>Этот браузер не умеет присылать уведомления. Они есть в приложении для Android
-      (<a href="install.html">установить</a>) и на iPhone — с иконки на экране «Домой».</p>`;
+    el.innerHTML = `<p>Цей браузер не вміє надсилати сповіщення. Вони є в застосунку для Android
+      (<a href="install.html">встановити</a>) і на iPhone — з іконки на початковому екрані.</p>`;
     return;
   }
   const denied = Notification.permission === "denied";
   el.innerHTML = chooser() +
-    `${S.notify && denied ? `<p class="bad">Уведомления запрещены в настройках браузера или телефона — разрешите их для этого сайта.</p>` : ""}
-    ${S.notify && Notification.permission === "default" ? `<button type="button" id="notify-allow" class="btn-primary">Разрешить уведомления</button><div style="height:8px"></div>` : ""}
-    ${S.notify && Notification.permission === "granted" ? `<button type="button" id="notify-test" class="btn-secondary">Прислать сейчас (проверка)</button>` : ""}`;
+    `${S.notify && denied ? `<p class="bad">Сповіщення заборонено в налаштуваннях браузера чи телефона — дозвольте їх для цього сайту.</p>` : ""}
+    ${S.notify && Notification.permission === "default" ? `<button type="button" id="notify-allow" class="btn-primary">Дозволити сповіщення</button><div style="height:8px"></div>` : ""}
+    ${S.notify && Notification.permission === "granted" ? `<button type="button" id="notify-test" class="btn-secondary">Надіслати зараз (перевірка)</button>` : ""}`;
 }
 window.renderNotify = renderNotify;  // Android вызывает после ответа на запрос разрешения
 async function testNotify(button) {
   button.disabled = true;
   if (bridge) {
     bridge.sendNow();
-    button.textContent = "Готовлю уведомление — загляните в шторку через минуту";
+    button.textContent = "Готую сповіщення — загляньте в шторку за хвилину";
     return;
   }
   // в браузере проверочное уведомление собираем прямо здесь, по тем же правилам, что и сервер
   const p = S.profiles.find(x => x.id === S.notify);
   const hot = pickHot(p);
   const reg = await navigator.serviceWorker.ready;
-  await reg.showNotification(hot.length ? `${p.name ? p.name + ", с" : "С"}егодня ${hot.length} горящих скидок 🔥` : "Подходящих горящих скидок сегодня нет",
-    { body: hot.slice(0, 3).map(it => `−${it.r}% · ${money(it.p)} · ${it.t}`).join("\n") || "Ослабьте фильтры профиля",
+  await reg.showNotification(hot.length
+    ? `${p.name ? p.name + ", с" : "С"}ьогодні ${hot.length} ${plural(hot.length, "гаряча знижка", "гарячі знижки", "гарячих знижок")} 🔥`
+    : "Підхожих гарячих знижок сьогодні немає",
+    { body: hot.slice(0, 3).map(it => `−${it.r}% · ${money(it.p)} · ${it.t}`).join("\n") || "Послабте фільтри профілю",
       icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "hot",
       data: { url: new URL(`./#hot=${hot.map(it => it.id).join(",")}`, location.href).href } });
-  button.textContent = "Уведомление отправлено";
+  button.textContent = "Сповіщення надіслано";
 }
 
 // ---------- горящие скидки из уведомления ----------
@@ -615,7 +621,7 @@ function openHot() {
 }
 function renderHot() {
   const items = ui.hot.map(id => byId.get(id)).filter(Boolean);
-  $("#hot-note").textContent = items.length ? `Из сегодняшнего уведомления — ${items.length}, от самой большой скидки.` : "";
+  $("#hot-note").textContent = items.length ? `Із сьогоднішнього сповіщення — ${items.length}, від найбільшої знижки.` : "";
   $("#hot-grid").innerHTML = items.map(it => cardHtml(it)).join("");
   $("#hot-empty").hidden = items.length > 0;
 }
@@ -672,6 +678,7 @@ function showView(name) {
   if (name === "hot") renderHot();
   if (name === "welcome") renderWelcome();
   if (name === "deals") render();
+  $("#deals-toolbar").hidden = name !== "deals";  // поиск и фильтры в шапке — только для ленты скидок
   scrollTo(0, 0);
 }
 
@@ -710,7 +717,7 @@ document.addEventListener("click", e => {
   }
   if (t.id === "add-profile") { showView("welcome"); return; }
   if (t.dataset.del) {
-    if (S.profiles.length <= 1 || !confirm("Удалить профиль?")) return;
+    if (S.profiles.length <= 1 || !confirm("Видалити профіль?")) return;
     S.profiles = S.profiles.filter(p => p.id !== t.dataset.del);
     if (S.active === t.dataset.del) S.active = S.profiles[0].id;
     if (S.notify === t.dataset.del) { S.notify = ""; syncNotify(); }
@@ -752,6 +759,7 @@ $("#filters").addEventListener("input", e => {
     return;
   }
   render();
+  scrollTo(0, 0);  // лента — с начала: шапка с поиском закреплена, а старое место в списке уже не то
 });
 for (const d of document.querySelectorAll("dialog.sheet"))  // тап по затемнению закрывает шторку
   d.addEventListener("click", e => { if (e.target === d) d.close(); });
@@ -767,7 +775,7 @@ $("#settings").addEventListener("change", onSettingsInput);
 let qTimer;
 $("#search").addEventListener("input", e => {
   clearTimeout(qTimer);
-  qTimer = setTimeout(() => { ui.q = lower(e.target.value.trim()); render(); }, 200);
+  qTimer = setTimeout(() => { ui.q = lower(e.target.value.trim()); render(); scrollTo(0, 0); }, 200);
 });
 $("#sort").addEventListener("change", e => { ui.sort = e.target.value; render(); });
 new IntersectionObserver(es => { if (es[0].isIntersecting && ui.shown < ui.list.length) more(); }, { rootMargin: "800px" })
@@ -793,12 +801,12 @@ async function load() {
       wholeFile = true;
       byId = new Map(DATA.items.map(it => [it.id, it]));
     } catch {
-      $("#updated").textContent = "нет связи";
+      $("#updated").textContent = "немає зв'язку";
     }
   }
   if (DATA.generated) {
     const d = new Date(DATA.generated);
-    $("#updated").textContent = "обновлено " + d.toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    $("#updated").textContent = "оновлено " + d.toLocaleString("uk-UA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   }
   if (!S.profiles.length) {  // первый запуск — сначала настройка
     save();        // старые семейные профили убраны насовсем
@@ -807,7 +815,7 @@ async function load() {
     showView("welcome");
     return;
   }
-  try { await ensureData(); } catch { $("#updated").textContent = "нет связи"; }
+  try { await ensureData(); } catch { $("#updated").textContent = "немає зв'язку"; }
   setProfile(S.profiles.some(p => p.id === S.active) || S.active === "all" ? S.active : S.profiles[0].id);
   syncNotify();  // после обновления приложения расписание уведомлений включится само
   if (pendingHot) openHot();

@@ -48,8 +48,10 @@ main { padding: 0 12px calc(var(--nav-h) + 20px + env(safe-area-inset-bottom)); 
 .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .chip .n { opacity: .7; font-size: 12px; margin-left: 4px; }
 
-/* поиск и сортировка */
-.toolbar { display: flex; gap: 8px; margin: 10px 0 8px; }
+/* поиск (закреплён в шапке) и сортировка */
+.toolbar { display: flex; gap: 8px; margin: 8px 0 2px; }
+.toolbar[hidden], .onboarding #deals-toolbar { display: none; }
+#view-deals > #cats { margin-top: 10px; }
 .toolbar input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--card);
   border-radius: 12px; padding: 10px 12px; }
 .btn-icon { position: relative; border: 1px solid var(--line); background: var(--card); border-radius: 12px;

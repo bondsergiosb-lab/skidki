@@ -1,6 +1,6 @@
 // Всё — сначала из сети (чтобы новая версия приложения появлялась сразу), без сети — последнее сохранённое.
 // Здесь же — ежедневное уведомление в браузере и на iPhone (его присылает scraper/push.py).
-const SHELL = "skidki-shell-v10";
+const SHELL = "skidki-shell-v11";
 const DATA = "skidki-data";
 const FILES = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icons/icon-192.png"];
 
@@ -32,7 +32,7 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let msg = {};
   try { msg = e.data ? e.data.json() : {}; } catch { msg = { title: e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(msg.title || "Скидки для своих", {
+  e.waitUntil(self.registration.showNotification(msg.title || "Знижки для своїх", {
     body: msg.body || "", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "hot",
     data: { url: msg.url || "./" },
   }));

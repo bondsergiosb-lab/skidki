@@ -22,9 +22,9 @@ public class MainActivity extends Activity {
     static final String EXTRA_HOT = "hot";  // id товаров из уведомления, через запятую
 
     private static final String OFFLINE = "<html><body style='font-family:sans-serif;text-align:center;padding:40% 24px;color:#333'>"
-            + "<h2>Нет интернета</h2><p>Проверьте подключение и попробуйте ещё раз.</p>"
+            + "<h2>Немає інтернету</h2><p>Перевірте підключення й спробуйте ще раз.</p>"
             + "<p><a href='%s' style='display:inline-block;background:#e8457a;color:#fff;padding:12px 28px;"
-            + "border-radius:12px;text-decoration:none'>Повторить</a></p></body></html>";
+            + "border-radius:12px;text-decoration:none'>Повторити</a></p></body></html>";
 
     private WebView web;
     private String home;

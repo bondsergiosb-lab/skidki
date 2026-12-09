@@ -126,7 +126,7 @@ def test_push_pick():
     assert [x["id"] for x in pick(items, {**p, "subs": ["boots"]}, {})] == ["s:3"]
     assert [x["id"] for x in pick(items + [deal(8, r=99, z=["M"])], {**p, "strictSize": True}, {})] == ["s:3", "s:8"]  # размер обуви не вписан — сапоги остаются
     msg = message(p, pick(items, p, {}), {}, "https://x/")
-    assert msg["title"] == "Аня, сегодня 3 горящие скидки 🔥" and msg["url"] == "https://x/#hot=s:7,s:3,s:1"
+    assert msg["title"] == "Аня, сьогодні 3 гарячі знижки 🔥" and msg["url"] == "https://x/#hot=s:7,s:3,s:1"
 
 
 if __name__ == "__main__":

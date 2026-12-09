@@ -1,6 +1,6 @@
 // Всё — сначала из сети (чтобы новая версия приложения появлялась сразу), без сети — последнее сохранённое.
 // Здесь же — ежедневное уведомление в браузере и на iPhone (его присылает scraper/push.py).
-const SHELL = "skidki-shell-v11";
+const SHELL = "skidki-shell-v12";
 const DATA = "skidki-data";
 const FILES = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icons/icon-192.png"];
 

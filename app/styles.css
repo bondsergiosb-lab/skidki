@@ -59,6 +59,8 @@ main { padding: 0 12px calc(var(--nav-h) + 20px + env(safe-area-inset-bottom)); 
 .dot { position: absolute; top: 5px; right: 5px; min-width: 16px; height: 16px; border-radius: 8px;
   background: var(--accent); color: #fff; font-size: 11px; line-height: 16px; padding: 0 4px; }
 .result-bar { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 10px; }
+.search-more { background: var(--accent-soft); border-radius: 12px; padding: 8px 12px; margin: 0 0 10px; font-size: 13px; }
+.search-more .btn-text { padding: 4px 0; display: block; }
 .result-bar select { border: none; background: transparent; color: var(--accent); font-weight: 600; }
 
 /* сетка карточек */

@@ -101,7 +101,7 @@ let DATA = { items: [], stores: {} };
 let byId = new Map();
 const loaded = new Set();  // загруженные части данных
 let wholeFile = false;     // старый формат: всё в deals.json
-const ui = { cat: "", sub: "", q: "", sort: "discount", f: null, shown: 0, list: [], hot: [] };
+const ui = { cat: "", sub: "", q: "", terms: [], loose: false, sort: "discount", f: null, shown: 0, list: [], hot: [] };
 // из уведомления приложение открывается с адресом …#hot=id1,id2,…
 let pendingHot = location.hash.startsWith("#hot=") ? decodeURIComponent(location.hash.slice(5)) : "";
 
@@ -181,15 +181,47 @@ function matches(it, f) {
   }
   return true;
 }
+// ---------- поиск ----------
+// Слова запроса → тип вещи: «костюми» найдёт и «NK CLUB TRK SUIT» из Megasport (английское название,
+// но классификатор уже знает, что это костюм). Только общие названия вещей, не уточнения вроде «поло».
+const SEARCH_SUBS = [
+  ["костюм", "suits"], ["піджак", "suits"], ["пиджак", "suits"],
+  ["кросівк", "sneakers"], ["кроссовк", "sneakers"], ["кеди", "sneakers"], ["кеды", "sneakers"],
+  ["черевик", "boots"], ["ботинк", "boots"], ["чобіт", "boots"], ["чобот", "boots"], ["сапог", "boots"],
+  ["туфл", "shoes"], ["босоніжк", "shoes"], ["босоножк", "shoes"], ["сандал", "shoes"],
+  ["капц", "slippers"], ["тапоч", "slippers"], ["шльопанц", "slippers"], ["шлепанц", "slippers"],
+  ["сукн", "dresses"], ["плать", "dresses"], ["платт", "dresses"], ["спідниц", "dresses"], ["юбк", "dresses"],
+  ["футболк", "tops"], ["сороч", "shirts"], ["рубаш", "shirts"], ["блуз", "shirts"],
+  ["штан", "bottoms"], ["брюк", "bottoms"], ["джинс", "bottoms"], ["шорт", "shorts"],
+  ["светр", "knit"], ["свитер", "knit"], ["худі", "knit"], ["худи", "knit"], ["світшот", "knit"], ["свитшот", "knit"],
+  ["куртк", "outerwear"], ["пальт", "outerwear"], ["пуховик", "outerwear"],
+  ["купальник", "swim"], ["плавк", "swim"], ["білизн", "underwear"], ["белье", "underwear"], ["піжам", "underwear"],
+  ["пижам", "underwear"], ["шкарпет", "underwear"], ["носк", "underwear"],
+  ["сумк", "bags"], ["рюкзак", "bags"], ["шапк", "accessories"], ["шарф", "accessories"],
+];
+// «костюми» → «костюм», «кросівки» → «кросівк»: ищем основу слова, а не точную форму
+const stem = w => w.length > 4 ? w.replace(/(ами|ями|ові|ах|ях|ів|ей|ий|ій|ая|ые|ие|і|и|ы|а|я|у|ю|е|о)$/, "") : w;
+function setQuery(q) {
+  ui.q = q;
+  ui.loose = false;
+  ui.terms = q.split(/\s+/).filter(Boolean).map(w => {
+    const s = stem(w);
+    return { s, subs: SEARCH_SUBS.filter(([k]) => s.startsWith(k) || (s.length >= 4 && k.startsWith(s))).map(([, sc]) => sc) };
+  });
+}
 function passes(it, f, skipCat = false) {
   if (!matches(it, f)) return false;
   if (!skipCat && ui.cat && it.c !== ui.cat) return false;
   if (!skipCat && ui.sub && it.sc !== ui.sub) return false;
   if (ui.q) {
     const hay = it._hay || (it._hay = lower(`${it.t} ${it.b} ${DATA.stores[it.s]?.name || ""} ${SUBS[it.sc] || ""}`));
-    if (!ui.q.split(/\s+/).every(w => hay.includes(w))) return false;
+    if (!ui.terms.every(w => hay.includes(w.s) || w.subs.includes(it.sc))) return false;
   }
   return true;
+}
+// Поиск без фильтров профиля («що показувати», размеры, скидка, магазины) — чтобы найденное не терялось молча
+function looseFilter(f) {
+  return { ...f, stores: [], cats: [], subs: [], minDiscount: 10, maxPrice: 0, onlySize: false, _hide: [] };
 }
 function personalScore(it, f) {
   let k = it.k;
@@ -282,7 +314,7 @@ function cardHtml(it, extra = "") {
     </div></article>`;
 }
 function render() {
-  const f = ui.f;
+  const f = ui.loose ? looseFilter(ui.f) : ui.f;
   renderCats(f);
   ui.list = DATA.items.filter(it => passes(it, f));
   for (const it of ui.list) it._ps = personalScore(it, f);
@@ -291,6 +323,12 @@ function render() {
   $("#grid").innerHTML = "";
   $("#count").textContent = `${ui.list.length} ${plural(ui.list.length, "товар", "товари", "товарів")}`;
   $("#empty").hidden = ui.list.length > 0;
+  // по запросу нашлось и то, что прячут фильтры профиля, — сказать об этом и дать показать
+  const hidden = ui.q && !ui.loose ? DATA.items.filter(it => passes(it, looseFilter(f))).length - ui.list.length : 0;
+  $("#search-more").hidden = hidden <= 0;
+  if (hidden > 0) $("#search-more").innerHTML = `Ще ${hidden} ${plural(hidden, "товар", "товари", "товарів")} за запитом
+    не підходять під фільтри профілю (розміри, «що показувати», знижка, магазини).
+    <button type="button" class="btn-text" id="search-loose">Показати їх теж</button>`;
   const changed = filterDiff();
   $("#filter-count").hidden = !changed;
   $("#filter-count").textContent = changed;
@@ -666,6 +704,7 @@ function setProfile(id) {
   save();
   ui.f = prepareFilter(structuredClone(profile()));
   ui.cat = ui.sub = "";
+  ui.loose = false;
   resetSort();
   renderProfiles();
   render();
@@ -701,6 +740,7 @@ document.addEventListener("click", e => {
   if (nav) { showView(nav.dataset.view); return; }
   const go = t.closest("[data-view-go]");
   if (go) { showView(go.dataset.viewGo); return; }
+  if (t.id === "search-loose") { ui.loose = true; render(); return; }
   if (t.id === "notify-test") { testNotify(t); return; }
   if (t.id === "notify-allow") { enablePush(); return; }
   const card = t.closest(".item");
@@ -775,7 +815,7 @@ $("#settings").addEventListener("change", onSettingsInput);
 let qTimer;
 $("#search").addEventListener("input", e => {
   clearTimeout(qTimer);
-  qTimer = setTimeout(() => { ui.q = lower(e.target.value.trim()); render(); scrollTo(0, 0); }, 200);
+  qTimer = setTimeout(() => { setQuery(lower(e.target.value.trim())); render(); scrollTo(0, 0); }, 200);
 });
 $("#sort").addEventListener("change", e => { ui.sort = e.target.value; render(); });
 new IntersectionObserver(es => { if (es[0].isIntersecting && ui.shown < ui.list.length) more(); }, { rootMargin: "800px" })
